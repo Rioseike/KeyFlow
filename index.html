@@ -1,11 +1,157 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <title>KeyFlow</title>
 </head>
+
 <body>
     <h1>KeyFlow</h1>
-    <p>Aplicativo para organizar músicas por tom e BPM.</p>
+    <p>Organize seu setlist por tom e BPM.</p>
+
+    <h2>1. Escolha o arquivo do Virtual DJ</h2>
+    <p>Ele fica em Documentos\VirtualDJ\database.xml</p>
+
+    <input type="file" id="arquivo" accept=".xml">
+    <p id="mensagem">Nenhum arquivo escolhido ainda.</p>
+
+    <h2>2. Escolha a pasta</h2>
+    <select id="pasta">
+        <option value="">Primeiro escolha o arquivo acima</option>
+    </select>
+
+
+    <script>
+        let botaoArquivo = document.getElementById("arquivo");
+        let mensagem = document.getElementById("mensagem");
+        let menuPastas = document.getElementById("pasta");
+
+        //Guarda todas as musicas do arquivo
+        let todasAsMusicas = [];
+
+        //Nomeador 
+        function separarPastaENome(caminho){
+            //Acha a posição da ultima "\" do caminho
+            let posicaoDaBarra = caminho.lastIndexOf("\\")
+
+            //Seleciona a pasta
+            let pasta = caminho.substring(0, posicaoDaBarra);
+
+            //Seleciona o nome da musica
+            let nome = caminho.substring(posicaoDaBarra + 1);
+        
+            return { pasta: pasta, nome: nome};
+        }
+
+        function montarMenuDePastas(){
+            let contagem = {};                                
+
+            for(let i=0; i < todasAsMusicas.length; i++){
+                let caminho = todasAsMusicas[i].getAttribute("FilePath");
+                let pasta = separarPastaENome(caminho).pasta;
+
+                if(contagem[pasta] === undefined){
+                    contagem[pasta] = 1;
+                } else {
+                    contagem[pasta] = contagem[pasta] + 1;      
+                }
+            }
+
+            //Pega apenas os nomes das pastas e organiza elas
+            let nomesDasPastas = Object.keys(contagem);
+            nomesDasPastas.sort();
+
+            menuPastas.innerHTML = "";
+            let opcaoInicial = document.createElement("option");
+            opcaoInicial.value = "";
+            opcaoInicial.textContent = "-- Escolha uma Pasta --";
+            menuPastas.appendChild(opcaoInicial);
+
+            //Cria as opcoes para cada pasta
+            for(let i = 0; i < nomesDasPastas.length; i++){
+                let pasta = nomesDasPastas[i];
+
+                let opcao = document.createElement("option");
+                opcao.value = pasta;
+                opcao.textContent = pasta + "  (" + contagem[pasta] + " músicas)";   // ✅ 5
+                menuPastas.appendChild(opcao);
+            }
+        }                                         
+
+
+        function mostrarMusicasDaPasta(pastaEscolhida){
+            let quantasNaPasta = 0;
+
+            for(let i=0; i < todasAsMusicas.length; i++){
+                let musica = todasAsMusicas[i];
+
+                //Pega o caminho do arquivo de cada música
+                let caminho = musica.getAttribute("FilePath");
+                
+                let partes = separarPastaENome(caminho);
+
+                //Se a musica nn corresponde à pasta, pula pra próxima.
+                if(partes.pasta !== pastaEscolhida){
+                    continue;
+                }
+
+                quantasNaPasta = quantasNaPasta + 1;
+
+                //Procura a Tag "Scan" dentro da música
+                let scan = musica.getElementsByTagName("Scan")[0];
+
+                let tom = null;
+                let bpm = null;
+
+                //Só vai ler se o Scan existir
+                if(scan !== undefined){
+                    tom = scan.getAttribute("Key");
+
+                    let segundosPorBatida = scan.getAttribute("Bpm");
+                    if (segundosPorBatida !== null){
+                        bpm = 60 / parseFloat(segundosPorBatida);
+                        bpm = Math.round(bpm);
+                    }
+                }
+
+                
+                console.log(quantasNaPasta, partes.nome, "| Tom:", tom, "| BPM:", bpm);
+            };
+            mensagem.textContent = "Encontrei " + quantasNaPasta + " músicas nessa pasta.";
+        };
+        
+        
+        botaoArquivo.addEventListener("change", function(){
+            let arquivoEscolhido = botaoArquivo.files[0];
+            mensagem.textContent = "Lendo o arquivo " + arquivoEscolhido.name + "...";
+
+            //Leitor dos arquivos
+            let leitor = new FileReader();
+            
+            leitor.onload = function(){
+                //Vai transformar todo o texto em um XML que o navegador possa entender
+                let leitorXml = new DOMParser();
+                let documentoXml = leitorXml.parseFromString(leitor.result, "text/xml");
+                
+                //Pegas as tags com "Song"
+                todasAsMusicas = documentoXml.getElementsByTagName("Song");
+                
+                mensagem.textContent = "Arquivo lido: " + todasAsMusicas.length + " músicas. Agora escolha a pasta.";
+
+                montarMenuDePastas();
+            };
+
+            leitor.readAsText(arquivoEscolhido);
+        });
+
+
+        menuPastas.addEventListener("change", function(){
+            console.clear();
+            mostrarMusicasDaPasta(menuPastas.value);
+        });
+
+
+    </script>
 </body>
 </html>
