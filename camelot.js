@@ -64,21 +64,21 @@ function pontosDoTom(camelotAtual, camelotCandidata){
         return 3;
     }
 
-    // Vizinho +1, sobe energia (ex.: 5A → 6A)
+    // Vizinho +1, sobe energia 
     if (passos === 1 && mesmaLetra) {
         return 3;
     }
 
-    // Troca a letra (ex.: 5A → 5B)
+    // Troca a letra 
     if (passos === 0 && !mesmaLetra) {
         return 2;
     }
 
-    // Vizinho -1, acalma (ex.: 5A → 4A)
+    // Vizinho -1, acalma 
     if (passos === 11 && mesmaLetra) {
         return 1;
     }
 
-    // Qualquer outra coisa: não combina
+    // Qualquer outra coisa, não combina
     return -5;
 }
