@@ -21,6 +21,20 @@
         <option value="">Primeiro escolha o arquivo acima</option>
     </select>
 
+    <h2>3. Músicas da Pasta</h2>
+    <table border = "1">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Música</th>
+                <th>Tom</th>
+                <th>BPM</th>
+            </tr>
+        </thead>
+        <tbody id="corpoTabela">
+        </tbody>
+    </table>
+
 
     <script>
         let botaoArquivo = document.getElementById("arquivo");
@@ -72,16 +86,38 @@
             for(let i = 0; i < nomesDasPastas.length; i++){
                 let pasta = nomesDasPastas[i];
 
+                //ignora se for uma pasta pequena
+                if (contagem[pasta] < 9) {
+                    continue;
+                }
+
                 let opcao = document.createElement("option");
                 opcao.value = pasta;
                 opcao.textContent = pasta + "  (" + contagem[pasta] + " músicas)";   // ✅ 5
                 menuPastas.appendChild(opcao);
             }
-        }                                         
+        }                          
+        
+        function criarCelula(valor){
+            let celula = document.createElement("td");
+
+            if (valor === null){
+                celula.textContent = "—";
+            } else {
+                celula.textContent = valor;
+            }
+
+            return celula;
+        }
 
 
         function mostrarMusicasDaPasta(pastaEscolhida){
             let quantasNaPasta = 0;
+            let quantasIgnoradas = 0;
+
+            //Cria a tabela
+            let cropoTabela = document.getElementById("corpoTabela");
+            corpoTabela.innerHTML = "";
 
             for(let i=0; i < todasAsMusicas.length; i++){
                 let musica = todasAsMusicas[i];
@@ -95,8 +131,6 @@
                 if(partes.pasta !== pastaEscolhida){
                     continue;
                 }
-
-                quantasNaPasta = quantasNaPasta + 1;
 
                 //Procura a Tag "Scan" dentro da música
                 let scan = musica.getElementsByTagName("Scan")[0];
@@ -115,10 +149,21 @@
                     }
                 }
 
-                
-                console.log(quantasNaPasta, partes.nome, "| Tom:", tom, "| BPM:", bpm);
+                if(tom === null || bpm === null){
+                    quantasIgnoradas = quantasIgnoradas + 1;
+                    continue;
+                }
+
+                quantasNaPasta = quantasNaPasta + 1;
+
+                let linha = document.createElement("tr");
+                linha.appendChild(criarCelula(quantasNaPasta));
+                linha.appendChild(criarCelula(partes.nome));
+                linha.appendChild(criarCelula(tom));
+                linha.appendChild(criarCelula(bpm));
+                corpoTabela.appendChild(linha);
             };
-            mensagem.textContent = "Encontrei " + quantasNaPasta + " músicas nessa pasta.";
+            mensagem.textContent = "Encontrei " + quantasNaPasta + " músicas nessa pasta. E " + quantasIgnoradas + " delas foram ignoradas (sem tom ou sem BPM)";
         };
         
         
@@ -147,7 +192,6 @@
 
 
         menuPastas.addEventListener("change", function(){
-            console.clear();
             mostrarMusicasDaPasta(menuPastas.value);
         });
 
