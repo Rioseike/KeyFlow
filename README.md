@@ -4,7 +4,10 @@
  
 O KeyFlow lê a biblioteca do Virtual DJ, deixa você escolher uma pasta de músicas e monta automaticamente um setlist em que o BPM sobe aos poucos e as transições combinam harmonicamente. No final, ele gera uma playlist `.m3u` que abre direto no Software DJ, já na ordem certa.
  
-![Tela do KeyFlow](imagens/keyflow.png)
+
+<img width="1037" height="936" alt="image" src="https://github.com/user-attachments/assets/225ba1c8-a69d-4aa4-be73-5a8abb69d7c0" />
+
+
  
 ---
  
