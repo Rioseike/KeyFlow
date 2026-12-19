@@ -4,45 +4,51 @@
 <head>
     <meta charset="UTF-8">
     <title>KeyFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <h1>KeyFlow</h1>
-    <p>Organize seu setlist por tom e BPM.</p>
+    <main>
+        <h1>KeyFlow</h1>
+        <p>Organize seu setlist por tom e BPM.</p>
 
-    <h2>1. Escolha o arquivo do Virtual DJ</h2>
-    <p>Ele fica em Documentos\VirtualDJ\database.xml</p>
+        <h2>1. Escolha o arquivo do Virtual DJ</h2>
+        <p>Ele fica em Documentos\VirtualDJ\database.xml</p>
 
-    <input type="file" id="arquivo" accept=".xml">
-    <p id="mensagem">Nenhum arquivo escolhido ainda.</p>
+        <input type="file" id="arquivo" accept=".xml">
+        <p id="mensagem">Nenhum arquivo escolhido ainda.</p>
 
-    <h2>2. Escolha a pasta</h2>
-    <select id="pasta">
-        <option value="">Primeiro escolha o arquivo acima</option>
-    </select>
+        <h2>2. Escolha a pasta</h2>
+        <select id="pasta">
+            <option value="">Primeiro escolha o arquivo acima</option>
+        </select>
 
-    <button id="botaoSetlist">Montar setlist</button>
+        <button id="botaoSetlist">Montar Setlist</button>
 
-    <button id="botaoBaixar">Baixar Playlist (.m3u)</button>
+        <h2>3. Músicas da Pasta</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Música</th>
+                    <th>Tom</th>
+                    <th>Camelot</th>
+                    <th>BPM</th>
+                </tr>
+            </thead>
+            <tbody id="corpoTabela">
+            </tbody>
+        </table>
 
-    <h2>3. Músicas da Pasta</h2>
-    <table border = "1">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Música</th>
-                <th>Tom</th>
-                <th>Camelot</th>
-                <th>BPM</th>
-            </tr>
-        </thead>
-        <tbody id="corpoTabela">
-        </tbody>
-    </table>
+        <button id="botaoBaixar">Baixar Playlist (.m3u)</button>
+    </main>
 
-     <script src="camelot.js"></script>
+
+    <script src="camelot.js"></script>
     <script src="setlist.js"></script>
-     <script src="app.js"></script>
+    <script src="app.js"></script>
 
 
 </body>

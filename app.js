@@ -189,7 +189,7 @@ let botaoArquivo = document.getElementById("arquivo");
         setlistAtual = setlist;
         desenharTabela(setlist);
 
-        mensagem.textContent = "Setlist montado com " + setlist.length + " músicas! 🎧";
+        mensagem.textContent = "Setlist montado com " + setlist.length + " músicas! ";
         });
 
 

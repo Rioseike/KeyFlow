@@ -1,0 +1,114 @@
+/*cores principais */
+:root {
+    --fundo: #1e1f22;         
+    --painel: #2b2d31;       
+    --borda: #3a3d43;       
+    --texto: #e8e8e8;        
+    --texto-fraco: #9aa0a6;  
+    --laranja: #ff7a1a;      
+}
+
+body{
+    margin: 0;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+main{
+    max-width: 1300px;
+    margin: 30px;
+    padding: 32px 20px;
+}
+
+h1{
+    font-family: "Russo One", "Segoe UI", sans-serif;
+    color: var(--laranja);
+    font-size: 70px;
+    margin: 0;
+    margin-bottom: 1px;
+}
+
+h2{
+    font-size: 30px;
+    margin-top: 32px;
+    padding-left: 10px;
+    border-left: 3px solid var(--laranja);
+}
+
+p{
+    color: var(--texto-fraco);
+    font-size: 18px;
+}
+
+button{
+    background: var(--laranja);
+    color: var(--fundo);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-top: 16px;
+    margin-right: 8px;
+    margin-left: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover{
+    background: #ff9442;
+}
+
+input[type="file"] {
+    color: var(--texto-fraco);
+}
+
+input[type="file"]::file-selector-button{
+    background: var(--laranja);
+    color: var(--fundo);
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    margin-right: 12px;
+    margin-left: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+select{
+    width: 75%;
+    padding: 4px;
+    background: var(--painel);
+    color: var(--texto);
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    font-size: 18px;
+    margin-left: 10px;
+}
+
+table{
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    background: var(--painel);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th {
+    background: #25272b;
+    color: var(--laranja);
+    text-align: left;
+    padding: 12px;
+    font-size: 18px;
+}
+
+td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--borda);
+}
+
+tbody tr:hover {
+    background: #34373c;
+}
