@@ -2,8 +2,16 @@ let botaoArquivo = document.getElementById("arquivo");
         let mensagem = document.getElementById("mensagem");
         let menuPastas = document.getElementById("pasta");
 
+        //Guarda o ultimo set para ser baixado
+        let setlistAtual = [];
+        let botaoBaixar = document.getElementById("botaoBaixar");
+
         //Guarda todas as musicas do arquivo
         let todasAsMusicas = [];
+
+        let musicasDaPastaAtual = [];
+
+        let botaoSetlist = document.getElementById("botaoSetlist");
 
         //Nomeador 
         function separarPastaENome(caminho){
@@ -71,65 +79,76 @@ let botaoArquivo = document.getElementById("arquivo");
             return celula;
         }
 
-
-        function mostrarMusicasDaPasta(pastaEscolhida){
-            let quantasNaPasta = 0;
-            let quantasIgnoradas = 0;
-
-            //Cria a tabela
+        //Desenha na tabela qualquer lista de músicas, na ordem em que ela estiver
+        function desenharTabela(lista) {
             let corpoTabela = document.getElementById("corpoTabela");
             corpoTabela.innerHTML = "";
 
-            for(let i=0; i < todasAsMusicas.length; i++){
+            for (let i = 0; i < lista.length; i++) {
+            let musica = lista[i];
+
+            let linha = document.createElement("tr");
+            linha.appendChild(criarCelula(i + 1));
+            linha.appendChild(criarCelula(musica.nome));
+            linha.appendChild(criarCelula(musica.tom));
+            linha.appendChild(criarCelula(musica.camelot));
+            linha.appendChild(criarCelula(musica.bpm));
+            corpoTabela.appendChild(linha);
+            }
+        }
+
+        function mostrarMusicasDaPasta(pastaEscolhida) {
+            let quantasIgnoradas = 0;
+
+            musicasDaPastaAtual = [];
+
+            for (let i = 0; i < todasAsMusicas.length; i++) {
                 let musica = todasAsMusicas[i];
 
-                //Pega o caminho do arquivo de cada música
                 let caminho = musica.getAttribute("FilePath");
-                
                 let partes = separarPastaENome(caminho);
 
-                //Se a musica nn corresponde à pasta, pula pra próxima.
-                if(partes.pasta !== pastaEscolhida){
-                    continue;
+                if (partes.pasta !== pastaEscolhida) {
+                continue;
                 }
 
-                //Procura a Tag "Scan" dentro da música
                 let scan = musica.getElementsByTagName("Scan")[0];
 
                 let tom = null;
                 let bpm = null;
 
-                //Só vai ler se o Scan existir
-                if(scan !== undefined){
+                if (scan !== undefined) {
                     tom = scan.getAttribute("Key");
 
                     let segundosPorBatida = scan.getAttribute("Bpm");
-                    if (segundosPorBatida !== null){
-                        bpm = 60 / parseFloat(segundosPorBatida);
-                        bpm = Math.round(bpm);
+                    if (segundosPorBatida !== null) {
+                    bpm = 60 / parseFloat(segundosPorBatida);
+                    bpm = Math.round(bpm);
                     }
                 }
 
-                if(tom === null || bpm === null){
+                let camelot = converterParaCamelot(tom);
+
+       
+                if (tom === null || bpm === null || camelot === null) {
                     quantasIgnoradas = quantasIgnoradas + 1;
                     continue;
                 }
 
-                quantasNaPasta = quantasNaPasta + 1;
+       
+                musicasDaPastaAtual.push({
+                    nome: partes.nome,
+                    caminho: caminho,
+                    tom: tom,
+                    camelot: camelot,
+                    bpm: bpm
+                });
+            }
 
-                let camelot = converterParaCamelot(tom);
+            desenharTabela(musicasDaPastaAtual);
 
-                let linha = document.createElement("tr");
-                linha.appendChild(criarCelula(quantasNaPasta));
-                linha.appendChild(criarCelula(partes.nome));
-                linha.appendChild(criarCelula(tom));
-                linha.appendChild(criarCelula(camelot));
-                linha.appendChild(criarCelula(bpm));
-                corpoTabela.appendChild(linha);
-            };
-            mensagem.textContent = "Encontrei " + quantasNaPasta + " músicas nessa pasta. E " + quantasIgnoradas + " delas foram ignoradas (sem tom ou sem BPM)";
-        };
-        
+            mensagem.textContent = musicasDaPastaAtual.length + " músicas prontas · " + quantasIgnoradas + " ignoradas (sem tom ou sem BPM)";
+        }
         
         botaoArquivo.addEventListener("change", function(){
             let arquivoEscolhido = botaoArquivo.files[0];
@@ -159,3 +178,39 @@ let botaoArquivo = document.getElementById("arquivo");
             mostrarMusicasDaPasta(menuPastas.value);
         });
 
+        botaoSetlist.addEventListener("click", function () {
+    
+        if (musicasDaPastaAtual.length === 0) {
+            mensagem.textContent = "Escolha uma pasta primeiro.";
+            return;
+        }
+
+        let setlist = montarSetlistPorFaixas(musicasDaPastaAtual);
+        setlistAtual = setlist;
+        desenharTabela(setlist);
+
+        mensagem.textContent = "Setlist montado com " + setlist.length + " músicas! 🎧";
+        });
+
+
+        botaoBaixar.addEventListener("click", function(){
+            if(setlistAtual.length === 0){
+                mensagem.textContent = "Monte um Setlist primeiro!";
+                return;
+            }
+
+            //cria o texto em arquivo m3u
+            let texto = gerarTextoM3u(setlistAtual);
+
+            let arquivo = new Blob([texto], {type: "audio/x-mpegurl" });
+
+            let partesDaPasta = menuPastas.value.split("\\");
+            let nomeDaPasta = partesDaPasta[partesDaPasta.length - 1];
+
+            let link = document.createElement("a");
+            link.href = URL.createObjectURL(arquivo);
+            link.download = "KeyFlow - " + nomeDaPasta + ".m3u";
+            link.click();
+
+            mensagem.textContent = "Playlist baixada! Procure na sua pasta Downloads!  ";
+        });

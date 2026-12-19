@@ -3,22 +3,26 @@ function pontosDoBpm(bpmAtual, bpmCandidata){
 
     //Se BPM diminui
     if(diferenca < 0){
-        return -3;
+        return -6;   
     }
 
-    //Se sobe pouco BPM
+    //Se sobe bem pouco 
+    if(diferenca <= 2){
+        return 4;     
+    }
+
+    //Se sobe pouco 
     if(diferenca <= 4){
         return 3;
     }
     
-    //Se sobe médio BPM
+    //Se sobe médio 
     if(diferenca <= 8){
-        return 1;
+        return 0;     
     }
 
-    //Se sobe muito BPM 
-    return -2
-
+    //Se sobe muito 
+    return -6;        
 }
 
 
@@ -88,4 +92,63 @@ function testarSetlist() {
     for (let i = 0; i < resultado.length; i++) {
         console.log(i + 1, resultado[i].nome, resultado[i].camelot, resultado[i].bpm);
     }
+}
+
+let limitesDasFaixas = [102, 110, 114, 118, 121, 124, 127, 130, 135];
+
+//Implementaçaõ por Bucketsort
+function descobrirFaixa(bpm) {
+    for (let i = 0; i < limitesDasFaixas.length; i++) {
+        if (bpm <= limitesDasFaixas[i]) {
+            return i;
+        }
+    }
+     return limitesDasFaixas.length;
+}
+
+//separa as musicas por faixa de BPM
+function separarEmFaixas(musicas) {
+    
+    let faixas = [];
+    for (let i = 0; i <= limitesDasFaixas.length; i++) {
+        faixas.push([]);
+    }
+
+    for (let i = 0; i < musicas.length; i++) {
+        let andar = descobrirFaixa(musicas[i].bpm);
+        faixas[andar].push(musicas[i]);
+    }
+
+    return faixas;
+}
+
+//Monta o set de acordo com a faixa de BPM
+function montarSetlistPorFaixas(musicas) {
+    let faixas = separarEmFaixas(musicas);
+    let setlist = [];
+
+    for (let andar = 0; andar < faixas.length; andar++) {
+       
+        let pedaco = montarSetlist(faixas[andar]);
+
+        for (let i = 0; i < pedaco.length; i++) {
+            setlist.push(pedaco[i]);
+        }
+    }
+
+    return setlist;
+}
+
+//Gerar arquivo m3u
+function gerarTextoM3u(setlist){
+    let texto = '#EXTM3U\n';
+    
+    for(let i=0; i < setlist.length; i++){
+        let musica = setlist[i];
+
+        texto = texto + "#EXTINF:-1," + musica.nome + "\n";
+        texto = texto + musica.caminho + "\n";
+    }
+
+    return texto;
 }
